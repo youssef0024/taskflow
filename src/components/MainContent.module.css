@@ -1,0 +1,179 @@
+/* =========================================
+   1. VARIABLES DE BOARD
+   ========================================= */
+:root {
+  --board-bg: #f8fafc;
+  --column-bg: #eff3f6;
+  --card-bg: #ffffff;
+  --text-dark: #1e293b;
+  --text-light: #64748b;
+  --accent-blue: #3b82f6;
+  --accent-green: #22c55e;
+  --accent-red: #ef4444;
+  --border-radius-lg: 16px;
+  --border-radius-md: 10px;
+  --shadow-card: 0 2px 4px rgba(0,0,0,0.05);
+  --shadow-hover: 0 10px 15px -3px rgba(0,0,0,0.1);
+}
+
+/* =========================================
+   2. CONTENEUR PRINCIPAL (.main)
+   ========================================= */
+.main {
+  flex: 1;
+  padding: 30px;
+  background-color: var(--board-bg);
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  /* Personnalisation de la scrollbar principale */
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.main::-webkit-scrollbar {
+  height: 8px;
+}
+
+.main::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+/* =========================================
+   3. STRUCTURE DU BOARD
+   ========================================= */
+.board {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  min-height: calc(100vh - 120px);
+  padding-bottom: 20px;
+}
+
+/* =========================================
+   4. STYLE DES COLONNES
+   ========================================= */
+.column {
+  background-color: var(--column-bg);
+  border-radius: var(--border-radius-lg);
+  padding: 16px;
+  min-width: 300px;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  border: 1px solid rgba(0,0,0,0.02);
+  transition: background-color 0.3s ease;
+}
+
+.column:hover {
+  background-color: #e2e8f0;
+}
+
+.colTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 20px 0;
+  padding: 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Badge de compte (optionnel pour le HTML) */
+.colTitle::after {
+  content: '3'; /* Exemple dynamique */
+  font-size: 11px;
+  background: #cbd5e1;
+  padding: 2px 8px;
+  border-radius: 20px;
+  color: var(--text-dark);
+}
+
+/* =========================================
+   5. STYLE DES CARTES
+   ========================================= */
+.card {
+  background-color: var(--card-bg);
+  padding: 16px;
+  border-radius: var(--border-radius-md);
+  margin-bottom: 12px;
+  cursor: grab;
+  position: relative;
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-card);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--accent-blue);
+}
+
+.card:active {
+  cursor: grabbing;
+  transform: scale(0.98);
+}
+
+/* Contenu interne de la carte */
+.card p {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-dark);
+}
+
+/* =========================================
+   6. ÉLÉMENTS SUPPLÉMENTAIRES (UI)
+   ========================================= */
+/* Petits indicateurs de couleur en haut des cartes */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background-color: var(--accent-blue);
+}
+
+/* Variantes de priorité */
+.card.high::before { background-color: var(--accent-red); }
+.card.low::before { background-color: var(--accent-green); }
+
+/* Footer de carte (Date, commentaires...) */
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 15px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+/* Bouton "Ajouter une tâche" en bas de colonne */
+.addCardBtn {
+  width: 100%;
+  padding: 10px;
+  background: transparent;
+  border: 2px dashed #cbd5e1;
+  border-radius: var(--border-radius-md);
+  color: var(--text-light);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.addCardBtn:hover {
+  background: #ffffff;
+  color: var(--accent-blue);
+  border-color: var(--accent-blue);
+}
