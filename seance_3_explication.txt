@@ -1,68 +1,56 @@
-React Router (Navigation)
 
-Deux hooks importants :
+---
 
-useNavigate
+## 🧭 1. Navigation avec React Router
+Le routage dynamique repose sur deux hooks essentiels pour gérer les déplacements et l'historique de l'utilisateur.
 
-Permet de changer de page
+### **`useNavigate` (L'action de naviguer)**
+Ce hook permet de rediriger l'utilisateur programmatiquement (ex: après un clic ou une validation de formulaire).
+* **Simple :** `Maps('/dashboard')` ajoute une nouvelle entrée dans l'historique.
+* **Avec redirection propre :** `Maps(from, { replace: true })`. L'option `replace: true` remplace l'URL actuelle dans l'historique (très utile pour éviter que l'utilisateur ne revienne sur la page de Login via le bouton "Précédent" après s'être connecté).
 
-navigate('/dashboard')
+### **`useLocation` (L'état de la navigation)**
+Il permet de savoir d'où vient l'utilisateur. C'est crucial pour la redirection après authentification :
+* **Scénario :** Un utilisateur non connecté tente d'accéder à `/tasks`.
+* **Logique :** On le redirige vers `/login` en passant l'URL `/tasks` dans le `state` de la navigation.
+* **Récupération :** `const from = location.state?.from || '/dashboard';`. Une fois connecté, on le renvoie à sa destination initiale au lieu de l'envoyer par défaut sur le tableau de bord.
 
-ou
 
-navigate(from, { replace: true })
 
-replace: true évite de garder la page login dans l’historique.
+---
 
-useLocation
+## 🔐 2. Gestion d'État avec Context API (`useAuth`)
+Le contexte `useAuth` centralise les informations de sécurité pour que n'importe quel composant puisse savoir si un utilisateur est connecté.
 
-Permet de récupérer les informations de la page actuelle.
+### **Structure de l'état (`state`)**
+L'objet d'état suit généralement ce cycle de vie :
+* `user` : Les données de l'utilisateur (ou `null` si déconnecté).
+* `loading` : Un booléen pour afficher un spinner pendant la vérification.
+* `error` : Contient le message d'erreur en cas d'échec de connexion.
 
-const location = useLocation();
+### **Modification de l'état (`dispatch`)**
+On utilise des actions pour informer le **Reducer** d'un changement :
+1.  **`LOGIN_START`** : On passe `loading` à `true` et on vide les erreurs précédentes.
+2.  **`LOGIN_SUCCESS`** : On enregistre les données dans `user` et on arrête le chargement.
+3.  **`LOGIN_FAILURE`** : On stocke l'erreur reçue pour l'afficher à l'utilisateur.
 
-Exemple utile :
+---
 
-const from = location.state?.from || '/dashboard';
+## 📡 3. Communication API avec Axios
+Pour interagir avec le serveur (ici `json-server`), on utilise Axios pour sa simplicité et sa gestion des promesses.
 
-Si un utilisateur voulait accéder à :
-
-/tasks
-
-mais qu'il n'est pas connecté :
-
-➡️ on l'envoie vers login
-➡️ après connexion il retourne vers /tasks.
-
-4️⃣ Context API (useAuth)
-const { state, dispatch } = useAuth();
-
-C'est un context React qui permet de partager l'état global.
-
-Exemple de state :
-
-state = {
-user: {},
-loading: false,
-error: null
-}
-dispatch
-
-Permet de modifier l'état global.
-
-Exemple :
-
-dispatch({ type: 'LOGIN_START' })
-
-Dans le reducer :
-
-LOGIN_START
-LOGIN_SUCCESS
-LOGIN_FAILURE
-5️⃣ Appel API avec Axios
+### **Requête filtrée**
+```javascript
 const { data: users } = await api.get(`/users?email=${email}`);
+```
+* **Fonctionnement :** Cette commande génère une requête `GET` avec un paramètre de requête (query param).
+* **Résultat :** Le serveur filtre la base de données et ne renvoie que les utilisateurs dont l'email correspond exactement à la saisie.
+* **Astuce :** On utilise la déstructuration (`{ data: users }`) pour renommer directement la réponse et faciliter son utilisation dans le code.
 
-Cela fait une requête :
+---
 
-GET /users?email=test@mail.com
-
-avec json-server.
+### 💡 Résumé du flux d'authentification :
+1.  L'utilisateur tente d'accéder à une route protégée (mémorisée via `useLocation`).
+2.  Le composant de login appelle l'API via **Axios**.
+3.  En cas de succès, le `dispatch` met à jour le **Context API**.
+4.  **`useNavigate`** renvoie l'utilisateur vers sa destination initiale avec l'option `replace`.
